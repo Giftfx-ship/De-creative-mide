@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en" data-theme="wine">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DCM Studio — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0B090C; --panel:rgba(255,255,255,.04); --ink:#F3EEEC; --muted:#B4A9AC;
+  --accent:#8B1C2E; --accent-2:#E0566E; --accent-3:#F2B6BF;
+  --ok:#3FBF7F; --danger:#FF6F86;
+  --glass:rgba(255,255,255,.13); --field:rgba(255,255,255,.06);
+  --display:"Unbounded",system-ui,sans-serif; --body:"Montserrat",system-ui,sans-serif; --mono:"JetBrains Mono",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.025));border:1px solid var(--glass);border-radius:20px;backdrop-filter:blur(20px)}
+.clay{background:linear-gradient(160deg,#3A2730,#21161B);box-shadow:8px 12px 24px rgba(0,0,0,.5),inset 3px 4px 8px rgba(255,255,255,.08),inset -5px -7px 12px rgba(0,0,0,.4)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 13px var(--body);padding:10px 16px;min-height:40px;border-radius:999px;border:0;cursor:pointer;color:#fff;background:linear-gradient(160deg,#C2344C,#7A1426);box-shadow:8px 12px 24px rgba(122,20,38,.42),inset 3px 4px 8px rgba(255,255,255,.26),inset -4px -6px 10px rgba(0,0,0,.3);text-decoration:none;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.soft{background:linear-gradient(160deg,#3A2730,#21161B);box-shadow:8px 12px 24px rgba(0,0,0,.5),inset 3px 4px 8px rgba(255,255,255,.1)}
+.btn.ghost{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--glass)}
+.btn.sm{min-height:34px;padding:8px 14px;font-size:12px}
+.btn.danger{background:linear-gradient(160deg,#B31B37,#5C0C1A)}
+h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.1}
+h1{font-size:24px}h2{font-size:17px}h3{font-size:13px}
+.label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* Login */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,rgba(139,28,46,.3),transparent 60%),var(--bg)}
+.login .box{width:min(420px,100%);padding:32px;display:flex;flex-direction:column;gap:16px;text-align:center}
+.login .mark{width:80px;height:28px;background:var(--ink);-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 767 272'><text x='0' y='210' font-family='Arial Black' font-size='240' font-weight='900'>DCM</text></svg>") center/contain no-repeat;margin:0 auto}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:12px;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;background:var(--field);border:1px solid var(--glass);border-radius:12px;padding:10px 12px;font-size:15px;min-height:42px;transition:border .2s}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--accent-2)}
+.field textarea{resize:vertical;min-height:70px}
+.err{color:var(--danger);font-size:12px;min-height:1.2em}
+
+/* App layout */
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;padding:20px 16px;border-right:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;gap:20px;background:rgba(15,11,13,.75);backdrop-filter:blur(16px)}
+.sidebar .brand{display:flex;align-items:center;gap:10px;padding:0 4px}
+.sidebar .mark{width:52px;height:19px;background:var(--ink);-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 767 272'><text x='0' y='210' font-family='Arial Black' font-size='240' font-weight='900'>DCM</text></svg>") center/contain no-repeat}
+.sidebar nav{display:flex;flex-direction:column;gap:4px}
+.sidebar nav button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border-radius:14px;border:0;background:transparent;color:var(--muted);font-weight:600;font-size:13px;cursor:pointer;text-align:left;transition:.2s}
+.sidebar nav button:hover{background:rgba(255,255,255,.06);color:var(--ink)}
+.sidebar nav button.on{background:linear-gradient(160deg,rgba(224,86,110,.22),rgba(139,28,46,.22));color:var(--ink);box-shadow:inset 0 0 0 1px rgba(224,86,110,.35)}
+.sidebar nav .ic{width:20px;text-align:center;font-size:15px}
+.sidebar .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.main{padding:24px clamp(16px,3vw,40px);display:flex;flex-direction:column;gap:20px;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 18px;border-radius:18px;background:rgba(20,15,17,.75);border:1px solid var(--glass);backdrop-filter:blur(16px);position:sticky;top:12px;z-index:20}
+.topbar .status{display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.dot.dirty{background:var(--accent-2);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.topbar .actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Sections */
+.panel{padding:22px;display:flex;flex-direction:column;gap:16px}
+.panel>header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.panel>header p{color:var(--muted);font-size:13px;margin:0}
+.row{display:grid;gap:12px}.row.c2{grid-template-columns:1fr 1fr}.row.c3{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:720px){.row.c2,.row.c3{grid-template-columns:1fr}}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{padding:14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);display:grid;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1.4fr auto;gap:10px;align-items:end}
+.row2{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.xbtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--glass);background:rgba(255,255,255,.05);cursor:pointer;color:var(--muted);font-size:16px;transition:.2s}
+.xbtn:hover{color:var(--ink);background:rgba(255,255,255,.1)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:999px;background:rgba(255,255,255,.07);font-size:13px;font-weight:600}
+.chip button{width:24px;height:24px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--muted);cursor:pointer}
+.chip button:hover{color:#fff;background:rgba(255,111,134,.35)}
+.proj-item{padding:10px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;gap:10px}
+.proj-head{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;cursor:pointer}
+.proj-thumb{width:64px;height:48px;border-radius:10px;overflow:hidden;background:#1a1416;display:grid;place-items:center;font-family:var(--display);font-size:11px}
+.proj-thumb img{width:100%;height:100%;object-fit:cover}
+.proj-ord{display:flex;gap:6px}
+.proj-ord button{width:36px;height:36px;border-radius:10px;border:1px solid var(--glass);background:rgba(255,255,255,.05);cursor:pointer}
+.proj-ord button:hover{background:rgba(255,255,255,.12)}
+.proj-body{padding-top:10px;border-top:1px solid rgba(255,255,255,.08);display:grid;gap:12px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px}
+.thumb{position:relative;width:96px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#0d0a0b;border:1px solid var(--glass)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb button{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;font-size:12px}
+.thumb .cov{position:absolute;left:4px;bottom:4px;font-family:var(--mono);font-size:9px;padding:2px 6px;border-radius:999px;background:var(--accent)}
+.upl{width:96px;aspect-ratio:4/3;border-radius:10px;border:1.5px dashed var(--glass);display:grid;place-items:center;text-align:center;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;padding:4px;position:relative;transition:.2s}
+.upl:hover{color:var(--ink);border-color:var(--accent-3);background:rgba(255,255,255,.04)}
+.upl input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.switch{display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px;min-height:42px;cursor:pointer}
+.switch input{width:18px;height:18px;accent-color:var(--accent-2)}
+.img-preview{width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#1a1416;border:1px solid var(--glass);margin-bottom:8px}
+.img-preview img{width:100%;height:100%;object-fit:cover}
+.banner{padding:12px 16px;border-radius:14px;background:rgba(224,86,110,.12);border:1px solid rgba(224,86,110,.35);font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.preview iframe{width:100%;height:520px;border:1px solid var(--glass);border-radius:16px;background:#000}
+.locked-field{opacity:.65}
+.locked-field input{pointer-events:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;padding:11px 18px;border-radius:999px;font-weight:600;font-size:13px;z-index:99;transition:.25s;pointer-events:none;background:rgba(20,15,17,.95);border:1px solid var(--glass)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.activity{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+.activity div{font-size:12px;color:var(--muted);padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03);display:flex;justify-content:space-between;gap:10px}
+@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:12px}.sidebar .foot{display:none}.sidebar nav{flex-direction:row}.sidebar nav button{white-space:nowrap}}
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <form class="box glass" id="login-form">
+    <span class="mark"></span>
+    <h1>DCM Studio</h1>
+    <p class="label">Admin access</p>
+    <div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+    <div class="err" id="login-err"></div>
+    <button class="btn" type="submit">Unlock Studio</button>
+    <a href="/" style="font-size:12px;color:var(--accent-3);text-decoration:none">← Back to live site</a>
+  </form>
+</div>
+
+<div class="app" id="studio" hidden>
+  <aside class="sidebar glass">
+    <div class="brand">
+      <span class="mark"></span>
+      <div><b style="display:block;font-family:var(--display);font-size:13px">DCM Studio</b><span class="label" style="font-size:10px">Admin v5</span></div>
+    </div>
+    <nav id="tabs">
+      <button data-tab="home" class="on"><span class="ic">🏠</span>Home</button>
+      <button data-tab="projects"><span class="ic">🎨</span>Projects</button>
+      <button data-tab="content"><span class="ic">✏️</span>Content</button>
+      <button data-tab="images"><span class="ic">🖼️</span>Images</button>
+      <button data-tab="branding"><span class="ic">🎭</span>Theme &amp; Launch</button>
+      <button data-tab="security"><span class="ic">🔒</span>Security</button>
+      <button data-tab="activity"><span class="ic">📋</span>Activity</button>
+      <button data-tab="backup"><span class="ic">💾</span>Backup</button>
+    </nav>
+    <div class="foot">
+      <a class="btn sm ghost" href="/" target="_blank">Preview live ↗</a>
+      <button class="btn sm soft" id="lock-btn">Lock Studio</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar glass">
+      <div class="status"><span class="dot" id="status-dot"></span><span id="status-txt">All changes published</span></div>
+      <div class="actions">
+        <button class="btn sm soft" id="undo-btn" disabled>Undo</button>
+        <button class="btn sm soft" id="redo-btn" disabled>Redo</button>
+        <button class="btn sm soft" id="discard-btn" disabled>Discard</button>
+        <button class="btn sm" id="publish-btn" disabled>Publish changes</button>
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <section class="panel glass" data-panel="home">
+      <header><h2>Home & Hero</h2><p>Everything visitors see first.</p></header>
+      <div class="row c2">
+        <div class="field"><label>Tagline</label><input id="site-tagline"></div>
+        <div class="field"><label>Hero title</label><input id="site-hero-title"></div>
+      </div>
+      <div class="field"><label>Hero lede</label><textarea id="site-hero-lede"></textarea></div>
+      <div class="row c2">
+        <div class="field"><label>WhatsApp (digits only — locked)</label><input id="site-wa" disabled></div>
+        <div class="field"><label>Email (locked)</label><input id="site-email" disabled></div>
+      </div>
+      <div class="field"><label>Instagram URL (locked)</label><input id="site-ig" disabled></div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="panel glass" data-panel="projects" hidden>
+      <header><h2>Projects</h2><button class="btn sm" id="add-project">+ New project</button></header>
+      <p>Open a project to edit. Use the arrows to reorder on the Projects tab.</p>
+      <div class="list" id="projects-list"></div>
+    </section>
+
+    <!-- CONTENT -->
+    <section class="panel glass" data-panel="content" hidden>
+      <header><h2>Site Content</h2></header>
+
+      <h3 class="label">Stats</h3>
+      <div class="list" id="stats-list"></div>
+      <button class="btn sm soft" id="add-stat">+ Add stat</button>
+
+      <h3 class="label" style="margin-top:10px">Brands worked with</h3>
+      <div class="chips" id="brands-chips"></div>
+      <div class="row2"><div class="field"><label>Add brands (comma separated)</label><input id="brand-input"></div><button class="btn sm" id="add-brand">Add</button></div>
+
+      <h3 class="label" style="margin-top:10px">Services</h3>
+      <div class="list" id="services-list"></div>
+      <button class="btn sm soft" id="add-service">+ Add service</button>
+
+      <h3 class="label" style="margin-top:10px">Process</h3>
+      <div class="list" id="process-list"></div>
+      <button class="btn sm soft" id="add-process">+ Add step</button>
+
+      <h3 class="label" style="margin-top:10px">Promises</h3>
+      <div class="list" id="promises-list"></div>
+      <button class="btn sm soft" id="add-promise">+ Add promise</button>
+
+      <h3 class="label" style="margin-top:10px">About</h3>
+      <div class="field"><label>Heading</label><input id="about-heading"></div>
+      <div class="field"><label>Paragraph 1</label><textarea id="about-p1"></textarea></div>
+      <div class="field"><label>Paragraph 2</label><textarea id="about-p2"></textarea></div>
+      <div class="row c2">
+        <div class="field"><label>Graphics design skills (one per line)</label><textarea id="skills-design"></textarea></div>
+        <div class="field"><label>Creative strategy skills (one per line)</label><textarea id="skills-strategy"></textarea></div>
+      </div>
+
+      <h3 class="label" style="margin-top:10px">FAQ</h3>
+      <div class="list" id="faq-list"></div>
+      <button class="btn sm soft" id="add-faq">+ Add question</button>
+    </section>
+
+    <!-- IMAGES -->
+    <section class="panel glass" data-panel="images" hidden>
+      <header><h2>Images</h2><p>Stored in MongoDB — no external service needed.</p></header>
+      <div class="row c3" id="site-images"></div>
+      <h3 class="label">Image library</h3>
+      <div class="thumbs" id="image-library"></div>
+    </section>
+
+    <!-- BRANDING -->
+    <section class="panel glass" data-panel="branding" hidden>
+      <header><h2>Theme &amp; Launch</h2></header>
+      <div class="field"><label>Theme</label>
+        <select id="theme-select">
+          <option value="wine">Wine (default)</option>
+          <option value="cyber">Cyber</option>
+          <option value="noir">Noir Gold</option>
+        </select>
+      </div>
+      <label class="switch"><input type="checkbox" id="launch-mode"> Launch mode (show countdown to visitors)</label>
+      <div class="field"><label>Launch date</label><input type="datetime-local" id="launch-date"></div>
+    </section>
+
+    <!-- SECURITY -->
+    <section class="panel glass" data-panel="security" hidden>
+      <header><h2>Security</h2></header>
+      <div class="field"><label>New admin password (min 6 chars)</label><input type="password" id="new-pw"></div>
+      <div class="field"><label>Confirm password</label><input type="password" id="new-pw2"></div>
+      <button class="btn sm" id="change-pw-btn">Change password</button>
+      <div class="banner"><b>Locked by design:</b> owner contact + "Made by Dev Gift · 2349164624021" credit cannot be edited or removed.</div>
+    </section>
+
+    <!-- ACTIVITY -->
+    <section class="panel glass" data-panel="activity" hidden>
+      <header><h2>Activity log</h2></header>
+      <div class="activity" id="activity-list"></div>
+    </section>
+
+    <!-- BACKUP -->
+    <section class="panel glass" data-panel="backup" hidden>
+      <header><h2>Backup &amp; restore</h2></header>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn sm soft" id="export-btn">Export JSON backup</button>
+        <label class="btn sm soft" style="cursor:pointer">Import JSON<input type="file" id="import-input" accept="application/json" hidden></label>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin:0">Backups include content but not image binaries.</p>
+    </section>
+  </div>
+</div>
+
+<div class="toast glass" id="toast"></div>
+
+<script>
+const TOKEN_KEY = 'dcm_admin_jwt';
+let token = localStorage.getItem(TOKEN_KEY) || '';
+let state = null, dirty = false;
+let history = [], histIndex = -1;
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),2400); }
+function setDirty(v){
+  dirty = v;
+  $('#status-txt').textContent = v ? 'Unsaved changes' : 'All changes published';
+  $('#status-dot').classList.toggle('dirty', v);
+  $('#publish-btn').disabled = !v;
+  $('#discard-btn').disabled = !v;
+  $('#undo-btn').disabled = histIndex <= 0;
+  $('#redo-btn').disabled = histIndex >= history.length - 1;
+}
+function pushHistory(){
+  history = history.slice(0, histIndex + 1);
+  history.push(JSON.parse(JSON.stringify(state)));
+  if (history.length > 40) history.shift();
+  histIndex = history.length - 1;
+  setDirty(true);
+}
+
+async function api(path, opts = {}){
+  const headers = { ...(opts.headers || {}) };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  if (!(opts.body instanceof FormData) && opts.body && typeof opts.body === 'object'){
+    headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(opts.body);
+  }
+  const res = await fetch(path, { ...opts, headers });
+  if (res.status === 401){ localStorage.removeItem(TOKEN_KEY); location.reload(); throw new Error('Unauthorized'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+$('#login-form').addEventListener('submit', async e => {
+  e.preventDefault(); $('#login-err').textContent = '';
+  try {
+    const r = await fetch('/api/login', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ password: $('#pw').value }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Login failed');
+    token = d.token; localStorage.setItem(TOKEN_KEY, token);
+    await boot();
+  } catch (err){ $('#login-err').textContent = err.message; }
+});
+
+function lock(){ localStorage.removeItem(TOKEN_KEY); location.reload(); }
+$('#lock-btn').onclick = lock;
+
+async function boot(){
+  if (!token){ $('#login').hidden=false; $('#studio').hidden=true; return; }
+  try {
+    await api('/api/me');
+    $('#login').hidden = true; $('#studio').hidden = false;
+    state = await api('/api/content');
+    history = [JSON.parse(JSON.stringify(state))]; histIndex = 0;
+    renderEditor(); setDirty(false);
+    loadLibrary(); loadActivity();
+  } catch { $('#login').hidden=false; $('#studio').hidden=true; }
+}
+
+// Tabs
+$$('#tabs button').forEach(b => b.onclick = () => {
+  $$('#tabs button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  $$('.panel').forEach(p => p.hidden = p.dataset.panel !== b.dataset.tab);
+});
+
+function bind(el, setter){
+  el.addEventListener('input', () => { setter(el.value); pushHistory(); });
+  el.addEventListener('change', () => { setter(el.value); pushHistory(); });
+}
+
+function renderEditor(){
+  // Home
+  $('#site-tagline').value = state.site?.tagline || '';
+  bind($('#site-tagline'), v => state.site.tagline = v);
+  $('#site-hero-title').value = state.site?.heroTitle || '';
+  bind($('#site-hero-title'), v => state.site.heroTitle = v);
+  $('#site-hero-lede').value = state.site?.heroLede || '';
+  bind($('#site-hero-lede'), v => state.site.heroLede = v);
+  $('#site-wa').value = state.site?.whatsapp || '';
+  $('#site-email').value = state.site?.email || '';
+  $('#site-ig').value = state.site?.instagram || '';
+
+  renderStats(); renderBrands(); renderServices(); renderProcess(); renderPromises(); renderAbout(); renderFaq();
+  renderProjects(); renderSiteImages(); renderThemeLaunch();
+}
+
+/* STATS */
+function renderStats(){
+  const box = $('#stats-list'); state.stats = state.stats || [];
+  box.innerHTML = state.stats.map((st,i) => `
+    <div class="item"><div class="row3">
+      <div class="field"><label>Value</label><input data-si="${i}" data-k="value" value="${esc(st.value)}"></div>
+      <div class="field"><label>Suffix / Label</label><input data-si="${i}" data-k="label" value="${esc(st.label)}"></div>
+      <button class="xbtn" data-del-stat="${i}">×</button>
+    </div>
+    <div class="field"><label>Suffix (e.g. + or h)</label><input data-si="${i}" data-k="suffix" value="${esc(st.suffix || '')}"></div>
+    </div>`).join('');
+  box.querySelectorAll('input').forEach(inp => inp.oninput = () => { state.stats[+inp.dataset.si][inp.dataset.k] = inp.value; pushHistory(); });
+  box.querySelectorAll('[data-del-stat]').forEach(b => b.onclick = () => { state.stats.splice(+b.dataset.delStat,1); renderStats(); pushHistory(); });
+}
+$('#add-stat').onclick = () => { state.stats = state.stats || []; state.stats.push({ value: 0, suffix: '', label: '' }); renderStats(); pushHistory(); };
+
+/* BRANDS */
+function renderBrands(){
+  state.brands = state.brands || [];
+  $('#brands-chips').innerHTML = state.brands.map((b,i) => `<span class="chip">${esc(b)}<button data-del-brand="${i}">×</button></span>`).join('');
+  $$('#brands-chips button').forEach(btn => btn.onclick = () => { state.brands.splice(+btn.dataset.delBrand,1); renderBrands(); pushHistory(); });
+}
+$('#add-brand').onclick = () => {
+  const v = $('#brand-input').value.trim(); if (!v) return;
+  state.brands = state.brands || [];
+  state.brands.push(...v.split(',').map(x => x.trim()).filter(Boolean));
+  $('#brand-input').value = ''; renderBrands(); pushHistory();
+};
+
+/* SERVICES */
+function renderServices(){
+  const box = $('#services-list'); state.services = state.services || [];
+  box.innerHTML = state.services.map((sv,i) => `
+    <div class="item"><div class="row3">
+      <div class="field"><label>Title</label><input data-si="${i}" data-sk="title" value="${esc(sv.title)}"></div>
+      <div class="field"><label>Text</label><input data-si="${i}" data-sk="text" value="${esc(sv.text)}"></div>
+      <button class="xbtn" data-del-sv="${i}">×</button>
+    </div></div>`).join('');
+  box.querySelectorAll('input').forEach(inp => inp.oninput = () => { state.services[+inp.dataset.si][inp.dataset.sk] = inp.value; pushHistory(); });
+  box.querySelectorAll('[data-del-sv]').forEach(b => b.onclick = () => { state.services.splice(+b.dataset.delSv,1); renderServices(); pushHistory(); });
+}
+$('#add-service').onclick = () => { state.services = state.services || []; state.services.push({ icon:'d', title:'', text:'' }); renderServices(); pushHistory(); };
+
+/* PROCESS */
+function renderProcess(){
+  const box = $('#process-list'); state.process = state.process || [];
+  box.innerHTML = state.process.map((p,i) => `
+    <div class="item">
+      <div class="row3">
+        <div class="field"><label>Step #</label><input data-pi="${i}" data-pk="n" value="${esc(p.n)}"></div>
+        <div class="field"><label>Title</label><input data-pi="${i}" data-pk="title" value="${esc(p.title)}"></div>
+        <button class="xbtn" data-del-pr="${i}">×</button>
+      </div>
+      <div class="field"><label>Text</label><textarea data-pi="${i}" data-pk="text">${esc(p.text)}</textarea></div>
+    </div>`).join('');
+  box.querySelectorAll('input,textarea').forEach(el => el.oninput = () => { state.process[+el.dataset.pi][el.dataset.pk] = el.value; pushHistory(); });
+  box.querySelectorAll('[data-del-pr]').forEach(b => b.onclick = () => { state.process.splice(+b.dataset.delPr,1); renderProcess(); pushHistory(); });
+}
+$('#add-process').onclick = () => { state.process = state.process || []; state.process.push({ n:String(state.process.length+1).padStart(2,'0'), title:'', text:'' }); renderProcess(); pushHistory(); };
+
+/* PROMISES */
+function renderPromises(){
+  const box = $('#promises-list'); state.promises = state.promises || [];
+  box.innerHTML = state.promises.map((pr,i) => `
+    <div class="item"><div class="row3">
+      <div class="field"><label>Title</label><input data-pi="${i}" data-pk="title" value="${esc(pr.title)}"></div>
+      <div class="field"><label>Text</label><input data-pi="${i}" data-pk="text" value="${esc(pr.text)}"></div>
+      <button class="xbtn" data-del-pr2="${i}">×</button>
+    </div></div>`).join('');
+  box.querySelectorAll('input').forEach(inp => inp.oninput = () => { state.promises[+inp.dataset.pi][inp.dataset.pk] = inp.value; pushHistory(); });
+  box.querySelectorAll('[data-del-pr2]').forEach(b => b.onclick = () => { state.promises.splice(+b.dataset.delPr2,1); renderPromises(); pushHistory(); });
+}
+$('#add-promise').onclick = () => { state.promises = state.promises || []; state.promises.push({ title:'', text:'' }); renderPromises(); pushHistory(); };
+
+/* ABOUT */
+function renderAbout(){
+  const ab = state.site?.about || {};
+  $('#about-heading').value = ab.heading || '';
+  $('#about-p1').value = (ab.paragraphs && ab.paragraphs[0]) || '';
+  $('#about-p2').value = (ab.paragraphs && ab.paragraphs[1]) || '';
+  $('#skills-design').value = (ab.skillsDesign || []).join('\n');
+  $('#skills-strategy').value = (ab.skillsStrategy || []).join('\n');
+  $('#about-heading').oninput = e => { state.site.about.heading = e.target.value; pushHistory(); };
+  $('#about-p1').oninput = e => { state.site.about.paragraphs[0] = e.target.value; pushHistory(); };
+  $('#about-p2').oninput = e => { state.site.about.paragraphs[1] = e.target.value; pushHistory(); };
+  $('#skills-design').oninput = e => { state.site.about.skillsDesign = e.target.value.split('\n').map(x=>x.trim()).filter(Boolean); pushHistory(); };
+  $('#skills-strategy').oninput = e => { state.site.about.skillsStrategy = e.target.value.split('\n').map(x=>x.trim()).filter(Boolean); pushHistory(); };
+}
+
+/* FAQ */
+function renderFaq(){
+  const box = $('#faq-list'); state.faq = state.faq || [];
+  box.innerHTML = state.faq.map((f,i) => `
+    <div class="item">
+      <div class="row2"><div class="field"><label>Question</label><input data-fi="${i}" data-fk="q" value="${esc(f.q)}"></div><button class="xbtn" data-del-faq="${i}">×</button></div>
+      <div class="field"><label>Answer</label><textarea data-fi="${i}" data-fk="a">${esc(f.a)}</textarea></div>
+    </div>`).join('');
+  box.querySelectorAll('input,textarea').forEach(el => el.oninput = () => { state.faq[+el.dataset.fi][el.dataset.fk] = el.value; pushHistory(); });
+  box.querySelectorAll('[data-del-faq]').forEach(b => b.onclick = () => { state.faq.splice(+b.dataset.delFaq,1); renderFaq(); pushHistory(); });
+}
+$('#add-faq').onclick = () => { state.faq = state.faq || []; state.faq.push({ q:'', a:'' }); renderFaq(); pushHistory(); };
+
+/* PROJECTS */
+function renderProjects(){
+  const box = $('#projects-list'); state.projects = state.projects || [];
+  box.innerHTML = state.projects.map((p,i) => `
+    <details class="proj-item">
+      <summary class="proj-head">
+        <div class="proj-thumb">${p.cover ? `<img src="${esc(p.cover)}">` : esc((p.title||'De').slice(0,2))}</div>
+        <div><b>${esc(p.title||'Untitled')}</b><div style="color:var(--muted);font-size:12px">${p.kind==='own'?'Own brand':'Client'} · ${(p.images||[]).length} images</div></div>
+        <div class="proj-ord">
+          <button type="button" data-up="${i}" ${i===0?'disabled':''}>↑</button>
+          <button type="button" data-down="${i}" ${i===state.projects.length-1?'disabled':''}>↓</button>
+        </div>
+      </summary>
+      <div class="proj-body">
+        <div class="row c2">
+          <div class="field"><label>Title</label><input data-pi="${i}" data-pk="title" value="${esc(p.title)}"></div>
+          <div class="field"><label>Type</label><select data-pi="${i}" data-pk="kind"><option value="client" ${p.kind==='client'?'selected':''}>Client work</option><option value="own" ${p.kind==='own'?'selected':''}>Own brand</option></select></div>
+        </div>
+        <div class="field"><label>Tags (comma separated)</label><input data-pi="${i}" data-pk="tags" value="${esc((p.tags||[]).join(', '))}"></div>
+        <div class="field"><label>Summary</label><textarea data-pi="${i}" data-pk="summary">${esc(p.summary||'')}</textarea></div>
+        <label class="switch"><input type="checkbox" data-pi="${i}" data-pk="wide" ${p.wide?'checked':''}> Wide card</label>
+        <div>
+          <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px">Images</label>
+          <div class="thumbs">
+            ${(p.images||[]).map((im,ii) => `<div class="thumb"><img src="${esc(im.src)}"><button type="button" data-del-img="${i}:${ii}">×</button>${p.cover===im.src?'<span class="cov">Cover</span>':''}</div>`).join('')}
+            <label class="upl">+ Upload<input type="file" accept="image/*" multiple data-up-proj="${i}"></label>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end"><button type="button" class="btn sm danger" data-del-proj="${i}">Delete project</button></div>
+      </div>
+    </details>`).join('');
+
+  box.querySelectorAll('input[data-pk], select[data-pk], textarea[data-pk]').forEach(el => {
+    el.onchange = el.oninput = () => {
+      const i = +el.dataset.pi, k = el.dataset.pk, p = state.projects[i];
+      if (k === 'tags') p.tags = el.value.split(',').map(x=>x.trim()).filter(Boolean);
+      else if (k === 'wide') p.wide = el.checked;
+      else p[k] = el.value;
+      pushHistory();
+    };
+  });
+  box.querySelectorAll('[data-up]').forEach(b => b.onclick = e => { e.preventDefault(); const i=+b.dataset.up; if(i>0){ [state.projects[i-1],state.projects[i]]=[state.projects[i],state.projects[i-1]]; renderProjects(); pushHistory(); } });
+  box.querySelectorAll('[data-down]').forEach(b => b.onclick = e => { e.preventDefault(); const i=+b.dataset.down; if(i<state.projects.length-1){ [state.projects[i+1],state.projects[i]]=[state.projects[i],state.projects[i+1]]; renderProjects(); pushHistory(); } });
+  box.querySelectorAll('[data-del-img]').forEach(b => b.onclick = () => { const [pi,ii]=b.dataset.delImg.split(':').map(Number); state.projects[pi].images.splice(ii,1); renderProjects(); pushHistory(); });
+  box.querySelectorAll('[data-del-proj]').forEach(b => b.onclick = () => { if(!confirm('Delete this project?'))return; state.projects.splice(+b.dataset.delProj,1); renderProjects(); pushHistory(); });
+  box.querySelectorAll('[data-up-proj]').forEach(inp => inp.onchange = async () => {
+    const i = +inp.dataset.upProj; if (!inp.files.length) return;
+    const fd = new FormData(); [...inp.files].forEach(f => fd.append('images', f));
+    toast('Uploading...');
+    try {
+      const d = await api('/api/upload', { method:'POST', body: fd });
+      state.projects[i].images = state.projects[i].images || [];
+      state.projects[i].images.push(...d.files);
+      if (!state.projects[i].cover && d.files[0]) state.projects[i].cover = d.files[0].src;
+      renderProjects(); pushHistory(); loadLibrary(); toast('Uploaded');
+    } catch (e){ toast(e.message); }
+  });
+}
+$('#add-project').onclick = () => { state.projects = state.projects || []; state.projects.push({ id:'proj-'+Date.now(), title:'New Project', kind:'client', tags:[], summary:'', cover:'', images:[], wide:false, art:'wine' }); renderProjects(); pushHistory(); };
+
+/* SITE IMAGES */
+function renderSiteImages(){
+  const box = $('#site-images'); const imgs = state.site?.images || {};
+  const slots = [{key:'hero',label:'Hero portrait'},{key:'blazer',label:'About blazer'},{key:'tee',label:'About tee'}];
+  box.innerHTML = slots.map(s => `
+    <div class="field"><label>${s.label}</label>
+      <div class="img-preview">${imgs[s.key] ? `<img src="${esc(imgs[s.key])}">` : '<div style="display:grid;place-items:center;height:100%;color:var(--muted);font-size:12px">No image</div>'}</div>
+      <label class="btn sm soft" style="cursor:pointer">Upload image<input type="file" accept="image/*" data-site-img="${s.key}" hidden></label>
+    </div>`).join('');
+  box.querySelectorAll('[data-site-img]').forEach(inp => inp.onchange = async () => {
+    const key = inp.dataset.siteImg; if (!inp.files.length) return;
+    const fd = new FormData(); fd.append('images', inp.files[0]);
+    toast('Uploading...');
+    try {
+      const d = await api('/api/upload', { method:'POST', body: fd });
+      state.site.images = state.site.images || {};
+      state.site.images[key] = d.files[0].src;
+      renderSiteImages(); pushHistory(); loadLibrary(); toast('Uploaded');
+    } catch (e){ toast(e.message); }
+  });
+}
+
+async function loadLibrary(){
+  try {
+    const d = await api('/api/images');
+    $('#image-library').innerHTML = (d.images || []).map(im => `<div class="thumb"><img src="${im.src}" title="${esc(im.name)}"></div>`).join('') || '<p style="color:var(--muted);font-size:12px">No images uploaded yet.</p>';
+  } catch {}
+}
+
+/* THEME & LAUNCH */
+function renderThemeLaunch(){
+  $('#theme-select').value = state.theme || 'wine';
+  $('#theme-select').onchange = e => { state.theme = e.target.value; pushHistory(); };
+  $('#launch-mode').checked = !!state.launchMode;
+  $('#launch-mode').onchange = e => { state.launchMode = e.target.checked; pushHistory(); };
+  $('#launch-date').value = state.launchDate ? state.launchDate.slice(0,16) : '';
+  $('#launch-date').oninput = e => { state.launchDate = e.target.value + ':00'; pushHistory(); };
+}
+
+/* SECURITY */
+$('#change-pw-btn').onclick = async () => {
+  const np = $('#new-pw').value, np2 = $('#new-pw2').value;
+  if (np.length < 6) return toast('Password must be 6+ chars');
+  if (np !== np2) return toast('Passwords do not match');
+  try { await api('/api/change-password', { method:'POST', body:{ newPassword: np } }); toast('Password changed. Please lock and login again.'); } catch(e){ toast(e.message); }
+};
+
+/* ACTIVITY */
+async function loadActivity(){
+  try {
+    const d = await api('/api/activity');
+    $('#activity-list').innerHTML = (d.activity || []).map(a => `<div><span>${esc(a.action)}</span><small>${new Date(a.createdAt).toLocaleString()}</small></div>`).join('') || '<p style="color:var(--muted);font-size:12px">No activity yet.</p>';
+  } catch {}
+}
+
+/* UNDO / REDO */
+$('#undo-btn').onclick = () => { if (histIndex > 0){ histIndex--; state = JSON.parse(JSON.stringify(history[histIndex])); renderEditor(); setDirty(true); } };
+$('#redo-btn').onclick = () => { if (histIndex < history.length-1){ histIndex++; state = JSON.parse(JSON.stringify(history[histIndex])); renderEditor(); setDirty(true); } };
+
+/* PUBLISH / DISCARD */
+$('#publish-btn').onclick = async () => {
+  try { toast('Publishing...'); const updated = await api('/api/content', { method:'PUT', body: state }); state = updated; history=[JSON.parse(JSON.stringify(state))]; histIndex=0; setDirty(false); toast('Published'); loadActivity(); } catch(e){ toast(e.message); }
+};
+$('#discard-btn').onclick = async () => { if(!confirm('Discard unsaved changes?'))return; state = await api('/api/content'); history=[JSON.parse(JSON.stringify(state))]; histIndex=0; renderEditor(); setDirty(false); toast('Discarded'); };
+
+/* BACKUP */
+$('#export-btn').onclick = async () => {
+  try {
+    const data = await api('/api/backup');
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `dcm-backup-${Date.now()}.json`; a.click();
+  } catch(e){ toast(e.message); }
+};
+$('#import-input').onchange = async () => {
+  const f = $('#import-input').files[0]; if (!f) return;
+  try {
+    const text = await f.text();
+    const data = JSON.parse(text);
+    const updated = await api('/api/restore', { method:'POST', body:data });
+    state = updated; history=[JSON.parse(JSON.stringify(state))]; histIndex=0; renderEditor(); setDirty(false); toast('Backup restored'); loadActivity();
+  } catch(e){ toast('Invalid backup: ' + e.message); }
+};
+
+boot();
+</script>
+</body>
+</html>
