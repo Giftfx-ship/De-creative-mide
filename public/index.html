@@ -40,4 +40,597 @@ p{margin:0}
 .label{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .mark{display:block;background:var(--ink);-webkit-mask:var(--mark) center/contain no-repeat;mask:var(--mark) center/contain no-repeat;aspect-ratio:767/272}
 .grad{background:linear-gradient(100deg,var(--accent-3),var(--accent-2) 50%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
-.glass{background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.025));border:1px solid var(--glass-hi);border-radius:var(--r);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:bl
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.025));border:1px solid var(--glass-hi);border-radius:var(--r);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:0 20px 50px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.1);position:relative;overflow:hidden}
+.glass::before{content:"";position:absolute;inset:-1px;border-radius:inherit;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.14),transparent 60%);opacity:0;transition:opacity .4s;pointer-events:none}
+.glass:hover::before{opacity:1}
+.clay{background:linear-gradient(160deg,#3A2730,#21161B);box-shadow:8px 12px 24px rgba(0,0,0,.5),inset 3px 4px 9px rgba(255,255,255,.08),inset -5px -7px 12px rgba(0,0,0,.42)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 14px/1 var(--body);padding:12px 18px;min-height:42px;border-radius:999px;color:#fff;background:linear-gradient(160deg,var(--accent-2),var(--accent));box-shadow:8px 12px 24px rgba(0,0,0,.35),inset 3px 4px 8px rgba(255,255,255,.26),inset -4px -6px 10px rgba(0,0,0,.3);transition:transform .2s;border:0;cursor:pointer;text-decoration:none}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.soft{background:linear-gradient(160deg,#3A2730,#21161B);box-shadow:8px 12px 24px rgba(0,0,0,.5),inset 3px 4px 8px rgba(255,255,255,.1)}
+.btn.sm{min-height:34px;padding:8px 14px;font-size:13px}
+#pre{position:fixed;inset:0;z-index:999;background:var(--bg);display:grid;place-items:center;transition:opacity .6s,transform .6s}
+#pre.done{opacity:0;transform:scale(1.04);pointer-events:none}
+.pre-in{display:flex;flex-direction:column;align-items:center;gap:18px}
+.pre-in .mark{width:100px;animation:bob 2.5s ease-in-out infinite}
+.pre-bar{width:180px;height:4px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.pre-bar i{display:block;height:100%;width:30%;border-radius:9px;background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--accent-3));animation:load 1.4s ease-in-out infinite}
+@keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(400%)}}
+@keyframes bob{50%{transform:translateY(-8px)}}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;padding-block:10px}
+header .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 6px 18px;border-radius:999px;background:rgba(20,15,17,.82);backdrop-filter:blur(20px);border:1px solid var(--glass-hi);position:relative}
+header .mark{width:56px}
+.navr{display:flex;align-items:center;gap:6px}
+nav.main{display:flex;gap:2px;font-weight:600;font-size:13px}
+nav.main a{text-decoration:none;padding:8px 13px;border-radius:999px}
+nav.main a:hover{background:rgba(255,255,255,.08)}
+.menu-btn{display:none;width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;place-items:center}
+.menu-btn span,.menu-btn span::before,.menu-btn span::after{display:block;width:18px;height:2px;background:var(--ink);border-radius:2px;position:relative}
+.menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0}
+.menu-btn span::before{top:-6px}.menu-btn span::after{top:6px}
+.mnav{position:absolute;left:0;right:0;top:calc(100% + 10px);padding:10px;display:flex;flex-direction:column;gap:4px;background:rgba(24,18,21,.95);border-radius:20px;border:1px solid var(--glass-hi)}
+.mnav a{text-decoration:none;padding:11px 14px;border-radius:14px;font-weight:600}
+@media(max-width:820px){nav.main{display:none}.menu-btn{display:grid}}
+section{padding-block:var(--sec) 0}
+.sec-head{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);align-items:end;margin-bottom:24px}
+.sec-head h2{font-size:var(--h2)}
+.sec-head p{color:var(--muted);max-width:46ch;justify-self:end;font-size:14px}
+@media(max-width:760px){.sec-head{grid-template-columns:1fr}.sec-head p{justify-self:start}}
+.reveal{opacity:0;transform:translateY(24px);filter:blur(6px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1),filter .8s}
+.reveal.in{opacity:1;transform:none;filter:none}
+.hero{padding-top:clamp(16px,3vw,32px)}
+.hero-grid{display:grid;grid-template-columns:7fr 5fr;gap:clamp(28px,4vw,56px);align-items:center}
+.hero-copy{display:flex;flex-direction:column;gap:18px;min-width:0}
+.hero h1{font-size:var(--h1)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:7px 13px;border-radius:999px}
+.lede{font-size:clamp(15px,1.3vw,16.5px);max-width:44ch;color:var(--muted)}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--muted)}
+.facts .live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px;box-shadow:0 0 0 4px rgba(63,191,127,.15);animation:pulse 2.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(63,191,127,0)}}
+.portrait{position:relative;max-width:340px;justify-self:end;padding:10px;border-radius:220px 220px var(--r) var(--r);margin:0}
+.portrait img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;border-radius:208px 208px 14px 14px;background:#1a1416}
+.portrait .tag{position:absolute;left:-14px;bottom:30px;padding:9px 14px;font-family:var(--display);font-weight:600;font-size:12px;border-radius:999px}
+@media(max-width:860px){.hero-grid{grid-template-columns:1fr}.portrait{justify-self:center;max-width:min(280px,80%)}}
+.proof{margin-top:clamp(28px,4vw,44px);padding:10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{padding:12px 16px;border-radius:14px;min-width:120px;display:flex;flex-direction:column;gap:2px}
+.stat b{font-family:var(--display);font-size:clamp(20px,2.1vw,26px);line-height:1}
+.stat>span{font-size:12px;color:var(--muted)}
+.brands{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:10px}
+.marquee{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.mtrack{display:flex;width:max-content;animation:marq 28s linear infinite}
+@keyframes marq{to{transform:translateX(-50%)}}
+.mgroup{display:flex;align-items:center;gap:22px;padding-right:22px}
+.mgroup b{font-family:var(--display);font-weight:600;font-size:clamp(15px,1.6vw,18px);white-space:nowrap}
+.mgroup i{display:block;width:9px;height:9px;background:var(--accent-2);border-radius:50%;flex:none}
+@media(max-width:860px){.proof{grid-template-columns:1fr}}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
+@media(max-width:980px){.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.g4{grid-template-columns:1fr}}
+.card{padding:var(--pad);display:flex;flex-direction:column;gap:9px}
+.card p{font-size:14px;color:var(--muted)}
+.ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;margin-bottom:4px}
+.ico i{display:block;width:19px;height:19px;background:linear-gradient(160deg,var(--accent-3),var(--accent-2));border-radius:50%}
+.ico.num{font-family:var(--mono);font-size:13px;color:var(--accent-3)}
+.promise{padding:var(--pad);display:grid;grid-template-columns:5fr 7fr;gap:clamp(24px,4vw,48px);align-items:center}
+.promise ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.promise li{padding:16px;border-radius:14px;display:flex;flex-direction:column;gap:4px}
+.promise li b{font-size:15px}
+.promise li span{font-size:13px;color:var(--muted)}
+.tick{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,var(--accent-2),var(--accent));margin-bottom:6px;font-size:13px}
+@media(max-width:860px){.promise{grid-template-columns:1fr}}
+@media(max-width:480px){.promise ul{grid-template-columns:1fr}}
+.about{padding:var(--pad);display:grid;grid-template-columns:5fr 7fr;gap:clamp(28px,4vw,56px);align-items:center}
+.photos{position:relative;padding:0 12% 14% 0;max-width:380px}
+.photos .p1{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:999px 999px var(--r) var(--r);display:block;background:#1a1416}
+.photos .p2{position:absolute;right:0;bottom:0;width:44%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:5px solid var(--bg);background:#1a1416}
+.about-copy{display:flex;flex-direction:column;gap:14px}
+.about-copy p{font-size:15px;max-width:58ch;color:var(--muted)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.split>div{padding:16px;border-radius:14px}
+.split ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.split li::before{content:"";display:inline-block;width:7px;height:7px;background:var(--accent-2);border-radius:50%;margin-right:10px;vertical-align:1px}
+@media(max-width:860px){.about{grid-template-columns:1fr}}
+@media(max-width:420px){.split{grid-template-columns:1fr}}
+.faq{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--gap);align-items:start}
+.faq summary{list-style:none;cursor:pointer;padding:15px var(--pad);display:flex;justify-content:space-between;align-items:center;gap:16px;font-weight:700;font-size:15px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--mono);font-size:20px;color:var(--accent-3);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 var(--pad) 16px;color:var(--muted);font-size:14px}
+@media(max-width:760px){.faq{grid-template-columns:1fr}}
+.contact{padding:var(--pad);display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,48px);align-items:start}
+.contact h2{font-size:clamp(26px,3.4vw,42px)}
+.contact-copy{display:flex;flex-direction:column;gap:14px}
+.contact-copy>p{max-width:46ch;color:var(--muted);font-size:15px}
+.channels{display:flex;flex-direction:column;gap:10px}
+.ch{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;padding:10px;border-radius:14px}
+.ch .ci{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(160deg,var(--accent-2),var(--accent))}
+.ch .ct{display:flex;flex-direction:column;min-width:0}
+.ch small{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ch b{font-size:14px;overflow-wrap:anywhere}
+.act{font:600 12px var(--body);padding:8px 12px;border-radius:999px;border:1px solid var(--glass-hi);background:rgba(255,255,255,.06);text-decoration:none;cursor:pointer;white-space:nowrap}
+.brief{padding:var(--pad);border-radius:var(--r);display:flex;flex-direction:column;gap:11px}
+.brief .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;background:var(--field);border:1px solid var(--glass-hi);border-radius:12px;padding:9px 12px;font-size:16px;min-height:40px}
+.field textarea{resize:vertical;min-height:80px}
+@media(max-width:860px){.contact{grid-template-columns:1fr}}
+@media(max-width:420px){.brief .row{grid-template-columns:1fr}}
+.p-hero{padding-block:clamp(20px,3.5vw,40px) 22px;display:grid;grid-template-columns:7fr 5fr;gap:var(--gap);align-items:end}
+.p-hero h1{font-size:var(--h1)}
+.p-hero p{color:var(--muted);max-width:44ch}
+@media(max-width:860px){.p-hero{grid-template-columns:1fr}}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.filters button{font:600 13px var(--body);padding:8px 14px;border-radius:999px;border:1px solid var(--glass-hi);background:rgba(255,255,255,.05);cursor:pointer}
+.filters button[aria-pressed="true"]{background:linear-gradient(160deg,var(--accent-2),var(--accent));border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--gap)}
+.proj{padding:12px;display:flex;flex-direction:column;transition:transform .3s}
+.proj:hover{transform:translateY(-4px)}
+.proj.wide{grid-column:span 2}
+.open{all:unset;display:block;cursor:pointer;border-radius:16px}
+.shot{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;display:grid;place-items:center}
+.proj.wide .shot{aspect-ratio:2/1}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot .word{font-family:var(--display);font-weight:800;font-size:clamp(24px,3.6vw,44px);letter-spacing:-.03em;position:relative;z-index:1;padding:0 16px;text-align:center}
+.art-wine{background:radial-gradient(circle at 25% 30%,var(--accent-2),transparent 55%),radial-gradient(circle at 80% 80%,var(--accent),transparent 60%),linear-gradient(140deg,#2A0B12,#0B090C)}
+.art-blush{background:radial-gradient(circle at 75% 25%,var(--accent-3),transparent 50%),radial-gradient(circle at 20% 85%,var(--accent-2),transparent 55%),linear-gradient(160deg,#3A2730,#140D10)}
+.art-ink{background:radial-gradient(circle at 70% 30%,#3A2730,transparent 60%),linear-gradient(160deg,#1A1316,#070607)}
+.art-dcm{background:#080708}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 8px 6px;flex-wrap:wrap}
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tags span{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.proj .sum{padding:2px 8px 8px;color:var(--muted);font-size:14px;max-width:62ch}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.proj.wide{grid-column:auto}.proj.wide .shot{aspect-ratio:4/3}}
+dialog.pd{width:min(980px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;color:var(--ink);background:rgba(22,16,19,.96);border:1px solid var(--glass-hi);border-radius:var(--r);overflow:auto}
+dialog.pd::backdrop{background:rgba(5,4,5,.78);backdrop-filter:blur(6px)}
+.pd-in{display:flex;flex-direction:column;gap:16px;padding:14px}
+.pd-close{position:sticky;top:0;margin-left:auto;z-index:3;width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;font-size:22px}
+.gal-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:16px;scrollbar-width:none}
+.gal-track::-webkit-scrollbar{display:none}
+.gal-slide{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;background:#0d0a0b;min-height:240px}
+.gal-slide img{width:100%;height:auto;display:block}
+.pd-body{display:grid;grid-template-columns:1fr auto;gap:16px;padding:4px 10px 14px}
+@media(max-width:640px){.pd-body{grid-template-columns:1fr}}
+footer{margin-top:var(--sec)}
+footer .wrap>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-block:28px;border-top:1px solid rgba(255,255,255,.08)}
+footer .mark{width:52px}
+footer .links{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--muted)}
+footer .links a{text-decoration:none}
+footer .dev-credit{font-size:12px;color:var(--muted)}
+footer .dev-credit a{color:var(--accent-3);font-weight:600;text-decoration:none}
+#soon{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(ellipse at 50% 0%,rgba(139,28,46,.28),transparent 60%),rgba(11,9,12,.82)}
+.soon-card{width:min(560px,100%);padding:clamp(20px,4vw,32px);display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;border-radius:var(--r)}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.cd div{padding:12px 4px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--glass-hi)}
+.cd b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(24px,8vw,40px)}
+.cd span{display:block;margin-top:6px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div id="pre"><div class="pre-in"><span class="mark"></span><div class="pre-bar"><i></i></div></div></div>
+<canvas id="wax" aria-hidden="true"></canvas>
+<div class="vig" aria-hidden="true"></div>
+
+<section id="soon" hidden>
+  <div class="soon-card glass">
+    <span class="mark" role="img" aria-label="De Creative Mide"></span>
+    <span class="label">Your Kreative Padi</span>
+    <h1>DCM Goes Live</h1>
+    <p style="color:var(--muted);font-size:14px;max-width:42ch">Graphic design and creative strategy that make brands unforgettable.</p>
+    <div class="cd" role="timer">
+      <div><b id="cd-d">00</b><span>Days</span></div>
+      <div><b id="cd-h">00</b><span>Hrs</span></div>
+      <div><b id="cd-m">00</b><span>Min</span></div>
+      <div><b id="cd-s">00</b><span>Sec</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="page" id="pageRoot" hidden>
+<header>
+  <div class="wrap">
+    <div class="bar">
+      <a href="#home" aria-label="De Creative Mide, home"><span class="mark"></span></a>
+      <div class="navr">
+        <nav class="main" aria-label="Main">
+          <a href="#home" data-view="home">Home</a>
+          <a href="#projects" data-view="projects">Projects</a>
+          <a href="#about" data-view="home">About</a>
+          <a href="#contact" data-view="home">Contact</a>
+        </nav>
+        <a class="btn sm wa-link" href="#" target="_blank" rel="noopener">Hire me</a>
+        <button class="menu-btn clay" id="menu-btn" type="button" aria-expanded="false" aria-controls="mnav"><span></span></button>
+      </div>
+      <nav class="mnav" id="mnav" aria-label="Mobile" hidden>
+        <a href="#home" data-view="home">Home</a>
+        <a href="#projects" data-view="projects">Projects</a>
+        <a href="#about" data-view="home">About</a>
+        <a href="#faq" data-view="home">FAQ</a>
+        <a href="#contact" data-view="home">Contact</a>
+        <a class="btn wa-link" href="#" target="_blank" rel="noopener">Hire me on WhatsApp</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="view" id="view-home">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div class="hero-copy reveal">
+          <div class="chips">
+            <span class="chip clay">Graphics Designer</span>
+            <span class="chip glass">Creative Strategist</span>
+          </div>
+          <h1 id="heroTitle">Design that gets the point across.</h1>
+          <p class="lede" id="heroLede"></p>
+          <div class="cta">
+            <a class="btn wa-link" href="#" target="_blank" rel="noopener">Chat on WhatsApp</a>
+            <a class="btn soft" href="#projects" data-view="projects">View projects</a>
+          </div>
+          <div class="facts"><span class="live">Taking new projects</span><span>Working with brands worldwide</span></div>
+        </div>
+        <figure class="portrait glass reveal">
+          <img id="heroImg" alt="Portrait of Olarewaju Praise Olamide">
+          <figcaption class="tag clay" id="heroTag">Your Kreative Padi</figcaption>
+        </figure>
+      </div>
+      <div class="proof glass reveal">
+        <div class="stats" id="stats"></div>
+        <div class="brands">
+          <div class="top"><span class="label">Brands I've designed for</span><a href="#projects" data-view="projects" style="color:var(--accent-3);font-weight:600;text-decoration:none">See the work →</a></div>
+          <div class="marquee"><div class="mtrack" id="mrow"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>What I design</h2>
+        <p>Mainly visuals, always with a plan. Book one service or bundle them for a full brand launch.</p>
+      </div>
+      <div class="g4" id="servicesGrid"></div>
+    </div>
+  </section>
+
+  <section id="process">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>How a project runs</h2>
+        <p>The strategy happens before the first design, so you always know what's next and revisions stay small.</p>
+      </div>
+      <div class="g4" id="processGrid"></div>
+    </div>
+  </section>
+
+  <section id="promises">
+    <div class="wrap">
+      <div class="promise glass reveal">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <span class="label">Working with me</span>
+          <h2>What you can <span class="grad">count on</span>.</h2>
+          <p style="color:var(--muted)">Good design starts with trust. These are the commitments I make on every project.</p>
+        </div>
+        <ul id="promisesList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="about glass reveal">
+        <div class="photos">
+          <img class="p1" id="aboutImg1" alt="Mide in a burgundy blazer">
+          <img class="p2" id="aboutImg2" alt="Mide in a white printed T-shirt">
+        </div>
+        <div class="about-copy">
+          <span class="label">About</span>
+          <h2 id="aboutHeading">A designer first, a strategist always.</h2>
+          <p id="aboutP1"></p>
+          <p id="aboutP2"></p>
+          <div class="split">
+            <div class="clay"><h3>Graphics design</h3><ul id="skillsDesign"></ul></div>
+            <div class="clay"><h3>Creative strategy</h3><ul id="skillsStrategy"></ul></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>Questions clients ask</h2>
+        <p>Still unsure about something? Send a message on WhatsApp and I'll answer it directly.</p>
+      </div>
+      <div class="faq" id="faqList"></div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact glass reveal">
+        <div class="contact-copy">
+          <span class="label">Contact</span>
+          <h2>Let's make it <span class="grad">kreative.</span></h2>
+          <p>Have a brand, an event or a launch coming up? Reach me on any of these, or send a quick brief.</p>
+          <div class="channels">
+            <div class="ch clay"><span class="ci">💬</span><span class="ct"><small>WhatsApp</small><b id="waNum"></b></span><a class="act wa-link" href="#" target="_blank" rel="noopener">Open chat</a></div>
+            <div class="ch clay"><span class="ci">✉️</span><span class="ct"><small>Email</small><b id="emailTxt"></b></span><a class="act" id="mailLink" href="#">Mail</a></div>
+            <div class="ch clay"><span class="ci">📸</span><span class="ct"><small>Instagram</small><b>@de_creative_mide</b></span><a class="act" id="igLink" href="#" target="_blank" rel="noopener">Follow</a></div>
+          </div>
+        </div>
+        <form class="brief clay" id="brief" novalidate>
+          <h3>Send a quick brief</h3>
+          <div class="row">
+            <div class="field"><label for="b-name">Your name *</label><input id="b-name" required></div>
+            <div class="field"><label for="b-brand">Brand or business</label><input id="b-brand"></div>
+          </div>
+          <div class="field"><label for="b-service">What do you need?</label>
+            <select id="b-service">
+              <option>Logo &amp; brand identity</option><option>Social media graphics</option><option>Flyers &amp; posters</option><option>Merch &amp; apparel</option><option>Creative strategy</option><option>Something else</option>
+            </select>
+          </div>
+          <div class="field"><label for="b-msg">Project details *</label><textarea id="b-msg" required></textarea></div>
+          <a class="btn" id="brief-send" href="#" target="_blank" rel="noopener">Send brief on WhatsApp</a>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="view" id="view-projects" hidden>
+  <div class="wrap">
+    <div class="p-hero">
+      <div style="display:flex;flex-direction:column;gap:16px"><span class="label">Projects</span><h1>Brands I've <span class="grad">shaped.</span></h1></div>
+      <p>Brand work for clients and for my own label. Tap a project to see the full set of designs.</p>
+    </div>
+    <div class="filters" role="group">
+      <button type="button" data-f="all" aria-pressed="true">All</button>
+      <button type="button" data-f="client" aria-pressed="false">Client work</button>
+      <button type="button" data-f="own" aria-pressed="false">Own brand</button>
+    </div>
+    <div class="grid" id="projectGrid"></div>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <span class="mark" aria-hidden="true"></span>
+      <div class="links">
+        <a class="wa-link" href="#" target="_blank" rel="noopener">WhatsApp</a>
+        <a id="footIg" href="#" target="_blank" rel="noopener">Instagram</a>
+        <a id="footMail" href="#">Email</a>
+      </div>
+      <span class="label" style="font-size:11px">© 2026 Olarewaju Praise Olamide · De Creative Mide</span>
+      <span class="dev-credit">Made by <a id="devCredit" href="https://wa.me/2349164624021" target="_blank" rel="noopener">Dev Gift · 2349164624021</a></span>
+    </div>
+  </div>
+</footer>
+</div>
+
+<dialog class="pd" id="pd">
+  <div class="pd-in">
+    <button class="pd-close clay" type="button" id="pd-close">×</button>
+    <div class="gal-track" id="gal-track"></div>
+    <div class="pd-body">
+      <div><h2 id="pd-title"></h2><div class="tags" id="pd-tags"></div><p id="pd-sum" style="color:var(--muted);margin-top:10px"></p></div>
+      <a class="btn wa-link" id="pd-cta" href="#" target="_blank" rel="noopener">Start a similar project</a>
+    </div>
+  </div>
+</dialog>
+
+<script>
+let CONTENT = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Preloader
+window.addEventListener('load', () => setTimeout(() => $('#pre').classList.add('done'), 500));
+
+// Glass spotlight
+document.addEventListener('mousemove', e => {
+  document.querySelectorAll('.glass').forEach(g => {
+    const r = g.getBoundingClientRect();
+    g.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    g.style.setProperty('--my', `${e.clientY - r.top}px`);
+  });
+});
+
+// Scroll reveal
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+}, { threshold: .12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+async function loadContent() {
+  const r = await fetch('/api/content');
+  CONTENT = await r.json();
+  renderAll();
+}
+
+function renderAll() {
+  document.documentElement.dataset.theme = CONTENT.theme || 'wine';
+  const soon = $('#soon'), page = $('#pageRoot');
+  const launchTime = new Date(CONTENT.launchDate || '2026-12-16').getTime();
+  if (CONTENT.launchMode && Date.now() < launchTime) {
+    soon.hidden = false; page.hidden = true; startCountdown(launchTime);
+  } else { soon.hidden = true; page.hidden = false; }
+
+  const s = CONTENT.site || {};
+  const wa = s.whatsapp || '2349127426203';
+  const waUrl = `https://wa.me/${wa}`;
+
+  $('#heroTitle').textContent = s.heroTitle || '';
+  $('#heroLede').textContent = s.heroLede || '';
+  $('#heroTag').textContent = s.tagline || '';
+
+  // Real image fallback: if not uploaded yet, use elegant generated SVG portrait
+  $('#heroImg').src = s.images?.hero || svgPortrait('Mide', '#E0566E');
+  $('#aboutImg1').src = s.images?.blazer || svgPortrait('Mide', '#8B1C2E');
+  $('#aboutImg2').src = s.images?.tee || svgPortrait('M', '#F2B6BF');
+
+  $('#waNum').textContent = wa;
+  $('#emailTxt').textContent = s.email || '';
+  $('#mailLink').href = `mailto:${s.email || ''}`;
+  $('#igLink').href = s.instagram || '#';
+  $('#footIg').href = s.instagram || '#';
+  $('#footMail').href = `mailto:${s.email || ''}`;
+  document.querySelectorAll('.wa-link').forEach(a => a.href = waUrl);
+  $('#brief-send').href = waUrl;
+
+  $('#devCredit').textContent = s.footerCredit || 'Dev Gift · 2349164624021';
+  $('#devCredit').href = s.footerCreditUrl || 'https://wa.me/2349164624021';
+
+  $('#stats').innerHTML = (CONTENT.stats || []).map(st => `
+    <div class="stat clay"><b><span class="grad">${esc(st.value)}${esc(st.suffix || '')}</span></b><span>${esc(st.label)}</span></div>
+  `).join('');
+
+  const brandsHtml = (CONTENT.brands || []).map(b => `<b>${esc(b)}</b><i></i>`).join('');
+  $('#mrow').innerHTML = `<div class="mgroup">${brandsHtml}</div><div class="mgroup">${brandsHtml}</div>`;
+
+  $('#servicesGrid').innerHTML = (CONTENT.services || []).map(sv => `
+    <article class="card glass reveal"><div class="ico clay"><i></i></div><h3>${esc(sv.title)}</h3><p>${esc(sv.text)}</p></article>
+  `).join('');
+
+  $('#processGrid').innerHTML = (CONTENT.process || []).map(p => `
+    <div class="card glass reveal"><div class="ico clay num">${esc(p.n)}</div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></div>
+  `).join('');
+
+  $('#promisesList').innerHTML = (CONTENT.promises || []).map(pr => `
+    <li class="clay"><span class="tick">✓</span><b>${esc(pr.title)}</b><span>${esc(pr.text)}</span></li>
+  `).join('');
+
+  const ab = s.about || {};
+  $('#aboutHeading').textContent = ab.heading || '';
+  $('#aboutP1').textContent = (ab.paragraphs && ab.paragraphs[0]) || '';
+  $('#aboutP2').textContent = (ab.paragraphs && ab.paragraphs[1]) || '';
+  $('#skillsDesign').innerHTML = (ab.skillsDesign || []).map(x => `<li>${esc(x)}</li>`).join('');
+  $('#skillsStrategy').innerHTML = (ab.skillsStrategy || []).map(x => `<li>${esc(x)}</li>`).join('');
+
+  $('#faqList').innerHTML = (CONTENT.faq || []).map(f => `
+    <details class="glass reveal"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>
+  `).join('');
+
+  renderProjects('all');
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+}
+
+function renderProjects(filter = 'all') {
+  const grid = $('#projectGrid');
+  const list = (CONTENT.projects || []).filter(p => filter === 'all' || p.kind === filter);
+  grid.innerHTML = list.map(p => `
+    <article class="proj glass ${p.wide ? 'wide' : ''}">
+      <button class="open" data-pid="${esc(p.id)}">
+        <div class="shot ${p.cover ? '' : 'art-' + (p.art || 'wine')}">
+          ${p.cover ? `<img src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy">` : `<span class="word">${esc(p.title)}</span>`}
+        </div>
+        <div class="meta"><h3>${esc(p.title)}</h3><div class="tags">${(p.tags || []).map(t => `<span>${esc(t)}</span>`).join('')}</div></div>
+      </button>
+      ${p.summary ? `<p class="sum">${esc(p.summary)}</p>` : ''}
+    </article>
+  `).join('');
+  grid.querySelectorAll('.open').forEach(b => b.addEventListener('click', () => openProject(b.dataset.pid)));
+}
+
+function openProject(id) {
+  const p = (CONTENT.projects || []).find(x => x.id === id);
+  if (!p) return;
+  $('#pd-title').textContent = p.title;
+  $('#pd-tags').innerHTML = (p.tags || []).map(t => `<span>${esc(t)}</span>`).join('');
+  $('#pd-sum').textContent = p.summary || '';
+  const imgs = (p.images && p.images.length) ? p.images : (p.cover ? [{ src: p.cover }] : []);
+  const art = `art-${p.art || 'wine'}`;
+  $('#gal-track').innerHTML = imgs.length
+    ? imgs.map(im => `<div class="gal-slide"><img src="${esc(im.src)}" alt="${esc(p.title)}"></div>`).join('')
+    : `<div class="gal-slide ${art}"><span class="word">${esc(p.title)}</span></div>`;
+  $('#pd').showModal();
+}
+$('#pd-close').onclick = () => $('#pd').close();
+
+document.querySelectorAll('.filters button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.filters button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    btn.setAttribute('aria-pressed', 'true');
+    renderProjects(btn.dataset.f);
+  };
+});
+
+function showView(view) {
+  $('#view-home').hidden = view !== 'home';
+  $('#view-projects').hidden = view !== 'projects';
+  $('#mnav').hidden = true;
+}
+document.querySelectorAll('[data-view]').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault(); showView(a.dataset.view); window.scrollTo({ top: 0, behavior: 'smooth' });
+}));
+$('#menu-btn').onclick = () => { const m = $('#mnav'); m.hidden = !m.hidden; };
+
+$('#brief').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#b-name').value.trim(), msg = $('#b-msg').value.trim();
+  if (!name || !msg) return alert('Please fill your name and project details.');
+  const wa = CONTENT.site?.whatsapp || '2349127426203';
+  const brand = $('#b-brand').value.trim(), service = $('#b-service').value;
+  const text = `Hi Mide! I'm ${name}${brand ? ` from ${brand}` : ''}. I need: ${service}. Details: ${msg}`;
+  window.open(`https://wa.me/${wa}?text=${encodeURIComponent(text)}`, '_blank');
+});
+
+let cdTimer;
+function startCountdown(target) {
+  clearInterval(cdTimer);
+  const tick = () => {
+    const diff = Math.max(0, target - Date.now());
+    $('#cd-d').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+    $('#cd-h').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+    $('#cd-m').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+    $('#cd-s').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+    if (diff <= 0) { clearInterval(cdTimer); $('#soon').hidden = true; $('#pageRoot').hidden = false; }
+  };
+  tick(); cdTimer = setInterval(tick, 1000);
+}
+
+function svgPortrait(letter, color) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><defs><radialGradient id="g" cx="50%" cy="30%"><stop offset="0%" stop-color="${color}" stop-opacity=".55"/><stop offset="100%" stop-color="#0B090C"/></radialGradient></defs><rect width="400" height="500" fill="url(#g)"/><text x="50%" y="56%" text-anchor="middle" font-family="Unbounded,Arial Black" font-weight="800" font-size="140" fill="#F3EEEC" opacity=".9">${esc(letter)}</text></svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+// Wax canvas 2.0
+(function waxCanvas() {
+  const c = $('#wax'); const ctx = c.getContext('2d');
+  let w, h, t = 0, mx = innerWidth / 2, my = innerHeight / 2;
+  const resize = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+  resize(); addEventListener('resize', resize);
+  addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const style = getComputedStyle(document.documentElement);
+    const a2 = style.getPropertyValue('--accent-2').trim() || '#E0566E';
+    ctx.strokeStyle = a2 + '22'; ctx.lineWidth = 1;
+    for (let i = 0; i < 12; i++) {
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 20) {
+        const y = h * 0.4 + Math.sin(x * 0.004 + t * 0.01 + i * 0.5) * 110 + i * 10 + (my - h/2) * 0.02;
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    t++; requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+loadContent();
+</script>
+</body>
+</html>
