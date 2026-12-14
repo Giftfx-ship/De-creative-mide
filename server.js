@@ -7,31 +7,50 @@ const multer = require('multer');
 const cors = require('cors');
 const compression = require('compression');
 const crypto = require('crypto');
+const fs = require('fs');
 const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const JWT_SECRET = process.env.JWT_SECRET || 'dcm_v5_secret';
+const JWT_SECRET = process.env.JWT_SECRET || 'dcm_v8_secret';
 
-// ============ PERMANENT LOCKED IDENTITY (cannot be deleted/edited) ============
-const PERMANENT = {
-  owner: {
-    brand: 'De Creative Mide',
-    name: 'Olarewaju Praise Olamide',
-    whatsapp: '2349127426203',
-    email: 'decreativemide@gmail.com',
-    instagram: 'https://www.instagram.com/de_creative_mide/',
-  },
-  credit: {
-    text: 'Made by Dev Gift · 2349164624021',
-    url: 'https://wa.me/2349164624021',
-  },
+// ============ OWNER (Mide) — LOCKED ============
+const OWNER = {
+  brand: 'De Creative Mide',
+  name: 'Olarewaju Praise Olamide',
+  whatsapp: '2349127426203',
+  email: 'decreativemide@gmail.com',
+  instagram: 'https://www.instagram.com/de_creative_mide/',
 };
+
+// ============ DEVELOPER CREDIT — LOCKED, SUBTLE ============
+const DEV_CREDIT = {
+  text: 'Dev Gift',
+  phone: '2349164624021',
+  url: 'https://wa.me/2349164624021',
+};
+
+// ============ CLEAN MONGODB URI ============
+function cleanUri(raw) {
+  if (!raw) return '';
+  let u = String(raw).trim();
+  if ((u.startsWith('"') && u.endsWith('"')) || (u.startsWith("'") && u.endsWith("'"))) u = u.slice(1, -1);
+  return u.trim();
+}
+const RAW_URI = cleanUri(process.env.MONGODB_URI);
+const MONGODB_URI = RAW_URI || 'mongodb://127.0.0.1:27017/dcm_portfolio';
+
+const DATA_DIR = path.join(__dirname, 'data');
+const UPLOAD_DIR = path.join(__dirname, 'uploads');
+const FALLBACK_FILE = path.join(DATA_DIR, 'content.json');
+fs.mkdirSync(DATA_DIR, { recursive: true });
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 app.use(cors());
 app.use(compression());
-app.use(express.json({ limit: '15mb' }));
+app.use(express.json({ limit: '20mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d' }));
 
 // ============ DEFAULT CONTENT ============
 const DEFAULT_CONTENT = {
@@ -51,6 +70,7 @@ const DEFAULT_CONTENT = {
       ],
       skillsDesign: ['Brand identity', 'Social media content', 'Print & flyers', 'Merch design'],
       skillsStrategy: ['Brand positioning', 'Content direction', 'Campaign concepts', 'Visual consistency'],
+      quote: 'Good design is silent until it sells.',
     },
     images: { hero: '', blazer: '', tee: '' },
   },
@@ -95,7 +115,9 @@ const DEFAULT_CONTENT = {
   ],
 };
 
-// ============ MONGOOSE MODELS ============
+// ============ MONGOOSE ============
+let isMongoConnected = false;
+
 const ContentSchema = new mongoose.Schema(
   { key: { type: String, default: 'main', unique: true }, data: { type: mongoose.Schema.Types.Mixed, default: {} } },
   { timestamps: true, minimize: false }
@@ -118,10 +140,7 @@ const ImageSchema = new mongoose.Schema({
 });
 const ImageDoc = mongoose.model('ImageDoc', ImageSchema);
 
-const ActivitySchema = new mongoose.Schema({
-  action: String,
-  createdAt: { type: Date, default: Date.now },
-});
+const ActivitySchema = new mongoose.Schema({ action: String, createdAt: { type: Date, default: Date.now } });
 const Activity = mongoose.model('Activity', ActivitySchema);
 
 // ============ HELPERS ============
@@ -135,46 +154,63 @@ function deepMerge(t, s) {
   return s === undefined ? t : s;
 }
 
-function enforcePermanent(data) {
+function enforceLocked(data) {
   data.site = data.site || {};
-  data.site.name = PERMANENT.owner.brand;
-  data.site.whatsapp = PERMANENT.owner.whatsapp;
-  data.site.email = PERMANENT.owner.email;
-  data.site.instagram = PERMANENT.owner.instagram;
-  data.site.footerCredit = PERMANENT.credit.text;
-  data.site.footerCreditUrl = PERMANENT.credit.url;
+  data.site.name = OWNER.brand;
+  data.site.whatsapp = OWNER.whatsapp;
+  data.site.email = OWNER.email;
+  data.site.instagram = OWNER.instagram;
+  data.site.footerCredit = DEV_CREDIT.text;
+  data.site.footerCreditUrl = DEV_CREDIT.url;
   return data;
 }
 
 async function getContent() {
-  let doc = await Content.findOne({ key: 'main' });
-  if (!doc) doc = await Content.create({ key: 'main', data: enforcePermanent(JSON.parse(JSON.stringify(DEFAULT_CONTENT))) });
-  return enforcePermanent(deepMerge(DEFAULT_CONTENT, doc.data));
+  if (isMongoConnected) {
+    let doc = await Content.findOne({ key: 'main' });
+    if (!doc) doc = await Content.create({ key: 'main', data: enforceLocked(JSON.parse(JSON.stringify(DEFAULT_CONTENT))) });
+    return enforceLocked(deepMerge(DEFAULT_CONTENT, doc.data));
+  }
+  if (!fs.existsSync(FALLBACK_FILE)) {
+    const seed = enforceLocked(JSON.parse(JSON.stringify(DEFAULT_CONTENT)));
+    fs.writeFileSync(FALLBACK_FILE, JSON.stringify(seed, null, 2));
+    return seed;
+  }
+  try { return enforceLocked(JSON.parse(fs.readFileSync(FALLBACK_FILE, 'utf8'))); }
+  catch { return enforceLocked(JSON.parse(JSON.stringify(DEFAULT_CONTENT))); }
 }
+
 async function saveContent(incoming) {
   const cur = await getContent();
-  const merged = enforcePermanent(deepMerge(cur, incoming));
-  await Content.findOneAndUpdate({ key: 'main' }, { data: merged }, { upsert: true, new: true });
+  const merged = enforceLocked(deepMerge(cur, incoming));
+  if (isMongoConnected) await Content.findOneAndUpdate({ key: 'main' }, { data: merged }, { upsert: true, new: true });
+  else fs.writeFileSync(FALLBACK_FILE, JSON.stringify(merged, null, 2));
   return merged;
 }
-async function logActivity(action) { try { await Activity.create({ action }); } catch {} }
-async function ensureAdminPassword() {
-  const envPass = process.env.ADMIN_PASSWORD || 'decreative_mide_2026';
-  const existing = await AdminAuth.findOne({ key: 'admin' });
-  if (!existing) await AdminAuth.create({ key: 'admin', passwordHash: await bcrypt.hash(envPass, 10) });
+
+async function logActivity(action) {
+  try { if (isMongoConnected) await Activity.create({ action }); } catch {}
 }
 
-// ============ AUTH ============
+async function ensureAdminPassword() {
+  const envPass = process.env.ADMIN_PASSWORD || 'mide_studio_2026';
+  if (isMongoConnected) {
+    const existing = await AdminAuth.findOne({ key: 'admin' });
+    if (!existing) await AdminAuth.create({ key: 'admin', passwordHash: await bcrypt.hash(envPass, 10) });
+  }
+}
+
+// ============ AUTH (strict) ============
 function signToken() { return jwt.sign({ role: 'admin' }, JWT_SECRET, { expiresIn: '7d' }); }
-function authMiddleware(req, res, next) {
+function requireAdmin(req, res, next) {
   const h = req.headers.authorization || '';
   const t = h.startsWith('Bearer ') ? h.slice(7) : null;
-  if (!t) return res.status(401).json({ error: 'Unauthorized' });
+  if (!t) return res.status(401).json({ error: 'Admin login required' });
   try { req.admin = jwt.verify(t, JWT_SECRET); next(); }
-  catch { return res.status(401).json({ error: 'Session expired' }); }
+  catch { return res.status(401).json({ error: 'Session expired. Please log in again.' }); }
 }
 
-// ============ UPLOAD (memory → MongoDB) ============
+// ============ UPLOAD ============
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 12 * 1024 * 1024 },
@@ -193,39 +229,51 @@ app.post('/api/login', async (req, res) => {
   try {
     const { password } = req.body || {};
     if (!password) return res.status(400).json({ error: 'Password required' });
-    const auth = await AdminAuth.findOne({ key: 'admin' });
-    if (!auth) return res.status(500).json({ error: 'Admin not initialised' });
-    const valid = await bcrypt.compare(password, auth.passwordHash);
-    if (!valid) return res.status(401).json({ error: 'Wrong password' });
+    if (isMongoConnected) {
+      const auth = await AdminAuth.findOne({ key: 'admin' });
+      if (!auth) return res.status(500).json({ error: 'Admin not initialised' });
+      const ok = await bcrypt.compare(password, auth.passwordHash);
+      if (!ok) return res.status(401).json({ error: 'Wrong password' });
+      return res.json({ token: signToken() });
+    }
+    if (password !== (process.env.ADMIN_PASSWORD || 'mide_studio_2026')) return res.status(401).json({ error: 'Wrong password' });
     res.json({ token: signToken() });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-app.post('/api/change-password', authMiddleware, async (req, res) => {
+app.get('/api/me', requireAdmin, (_req, res) => res.json({ ok: true, role: 'admin' }));
+
+app.post('/api/change-password', requireAdmin, async (req, res) => {
   const { newPassword } = req.body || {};
   if (!newPassword || newPassword.length < 6) return res.status(400).json({ error: 'Min 6 chars' });
-  await AdminAuth.findOneAndUpdate({ key: 'admin' }, { passwordHash: await bcrypt.hash(newPassword, 10) }, { upsert: true });
+  if (isMongoConnected) await AdminAuth.findOneAndUpdate({ key: 'admin' }, { passwordHash: await bcrypt.hash(newPassword, 10) }, { upsert: true });
+  else process.env.ADMIN_PASSWORD = newPassword;
   await logActivity('Password changed');
   res.json({ ok: true });
 });
 
-app.get('/api/me', authMiddleware, (_req, res) => res.json({ ok: true, role: 'admin' }));
-
-app.put('/api/content', authMiddleware, async (req, res) => {
+app.put('/api/content', requireAdmin, async (req, res) => {
   try { const updated = await saveContent(req.body); await logActivity('Published site changes'); res.json(updated); }
   catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-app.patch('/api/content', authMiddleware, async (req, res) => {
+app.patch('/api/content', requireAdmin, async (req, res) => {
   try { res.json(await saveContent(req.body)); } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-app.post('/api/upload', authMiddleware, upload.array('images', 20), async (req, res) => {
+app.post('/api/upload', requireAdmin, upload.array('images', 20), async (req, res) => {
   try {
     const files = [];
     for (const f of req.files || []) {
-      const doc = await ImageDoc.create({ name: f.originalname || 'image', mime: f.mimetype || 'image/jpeg', size: f.size, data: f.buffer });
-      files.push({ src: `/img/${doc._id}`, name: doc.name, size: doc.size, id: doc._id });
+      if (isMongoConnected) {
+        const doc = await ImageDoc.create({ name: f.originalname || 'image', mime: f.mimetype || 'image/jpeg', size: f.size, data: f.buffer });
+        files.push({ src: `/img/${doc._id}`, name: doc.name, size: doc.size, id: doc._id });
+      } else {
+        const ext = path.extname(f.originalname || '.jpg') || '.jpg';
+        const name = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`;
+        fs.writeFileSync(path.join(UPLOAD_DIR, name), f.buffer);
+        files.push({ src: `/uploads/${name}`, name, size: f.size });
+      }
     }
     await logActivity(`Uploaded ${files.length} image(s)`);
     res.json({ files });
@@ -234,6 +282,7 @@ app.post('/api/upload', authMiddleware, upload.array('images', 20), async (req, 
 
 app.get('/img/:id', async (req, res) => {
   try {
+    if (!isMongoConnected) return res.status(404).end();
     const doc = await ImageDoc.findById(req.params.id);
     if (!doc) return res.status(404).end();
     res.set('Content-Type', doc.mime || 'image/jpeg');
@@ -242,28 +291,34 @@ app.get('/img/:id', async (req, res) => {
   } catch { res.status(404).end(); }
 });
 
-app.delete('/api/upload/:id', authMiddleware, async (req, res) => {
-  try { await ImageDoc.findByIdAndDelete(req.params.id); await logActivity(`Deleted image ${req.params.id}`); res.json({ ok: true }); }
+app.delete('/api/upload/:id', requireAdmin, async (req, res) => {
+  try { if (isMongoConnected) await ImageDoc.findByIdAndDelete(req.params.id); await logActivity(`Deleted image ${req.params.id}`); res.json({ ok: true }); }
   catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-app.get('/api/images', authMiddleware, async (_req, res) => {
+app.get('/api/images', requireAdmin, async (_req, res) => {
   try {
+    if (!isMongoConnected) return res.json({ images: [] });
     const docs = await ImageDoc.find({}, { data: 0 }).sort({ createdAt: -1 }).limit(300);
     res.json({ images: docs.map(d => ({ id: d._id, name: d.name, size: d.size, src: `/img/${d._id}`, createdAt: d.createdAt })) });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-app.get('/api/activity', authMiddleware, async (_req, res) => {
-  try { res.json({ activity: await Activity.find().sort({ createdAt: -1 }).limit(80) }); }
-  catch { res.json({ activity: [] }); }
+app.get('/api/activity', requireAdmin, async (_req, res) => {
+  try {
+    if (isMongoConnected) {
+      const list = await Activity.find().sort({ createdAt: -1 }).limit(80);
+      return res.json({ activity: list });
+    }
+    res.json({ activity: [] });
+  } catch { res.json({ activity: [] }); }
 });
 
-app.get('/api/backup', authMiddleware, async (_req, res) => {
+app.get('/api/backup', requireAdmin, async (_req, res) => {
   try { res.json(await getContent()); } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-app.post('/api/restore', authMiddleware, async (req, res) => {
+app.post('/api/restore', requireAdmin, async (req, res) => {
   try {
     const data = req.body;
     if (!data || typeof data !== 'object') return res.status(400).json({ error: 'Invalid payload' });
@@ -273,6 +328,7 @@ app.post('/api/restore', authMiddleware, async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+// Routes
 app.get('/mide', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 app.get('/admin', (_req, res) => res.redirect('/mide'));
 app.get('*', (req, res) => {
@@ -282,15 +338,22 @@ app.get('*', (req, res) => {
 
 // ============ START ============
 async function start() {
-  try {
-    await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
-    console.log('✅ MongoDB Atlas connected');
-    await ensureAdminPassword();
-    await getContent();
-  } catch (err) {
-    console.error('❌ MongoDB connection failed:', err.message);
-    process.exit(1);
+  if (!RAW_URI) console.warn('⚠️ MONGODB_URI not set. Running in local fallback mode.');
+  else if (!/^mongodb(\+srv)?:\/\//.test(RAW_URI)) {
+    console.error('❌ MONGODB_URI invalid:', RAW_URI.slice(0, 40));
+    console.warn('⚠️ Falling back to local JSON storage.');
+  } else {
+    try {
+      await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
+      isMongoConnected = true;
+      console.log('✅ MongoDB Atlas connected');
+    } catch (err) {
+      console.error('❌ MongoDB connection failed:', err.message);
+      console.warn('⚠️ Falling back to local storage.');
+    }
   }
+  await ensureAdminPassword();
+  await getContent();
   app.listen(PORT, () => {
     console.log(`🚀 DCM → http://localhost:${PORT}`);
     console.log(`🔐 Admin Studio → http://localhost:${PORT}/mide`);
